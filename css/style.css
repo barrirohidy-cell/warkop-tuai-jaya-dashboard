@@ -15,7 +15,9 @@
   --shadow-card: 0 4px 14px rgba(62, 39, 24, 0.05);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -31,12 +33,12 @@ body {
   overflow-x: hidden;
 }
 
-/* Container pembungkus agar presisi 16:9 di laptop & responsif di Google Sites / HP */
+/* Container pembungkus agar lega di laptop & responsif di Google Sites / HP */
 .viewport-wrapper {
   width: 100%;
   min-height: 100vh;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   padding: 10px;
 }
@@ -44,17 +46,16 @@ body {
 .dashboard-canvas {
   width: 100%;
   max-width: 1600px;
-  aspect-ratio: 16 / 9;
-  min-height: 680px;
+  min-height: 760px;
   background: var(--bg-canvas);
   border: 1px solid var(--border-warm);
   border-radius: 18px;
   box-shadow: 0 12px 32px rgba(44, 30, 22, 0.1);
   display: grid;
-  grid-template-columns: 245px 1fr;
+  grid-template-columns: 245px minmax(0, 1fr);
   gap: 14px;
   padding: 14px;
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* ================= SLICER KIRI ================= */
@@ -68,6 +69,9 @@ body {
   gap: 10px;
   box-shadow: var(--shadow-card);
   min-height: 0;
+  align-self: start;
+  position: sticky;
+  top: 12px;
 }
 
 .brand-box {
@@ -111,7 +115,7 @@ body {
   padding: 10px;
   display: flex;
   flex-direction: column;
-  flex: 1;
+  max-height: 220px;
   min-height: 0;
 }
 
@@ -231,9 +235,10 @@ body {
   gap: 6px;
   font-size: 10.5px;
   color: var(--text-secondary);
-  padding: 5px 8px;
+  padding: 6px 8px;
   background: #f5eee6;
   border-radius: 7px;
+  border: 1px solid #ece0d2;
 }
 
 .dot {
@@ -250,8 +255,8 @@ body {
 
 /* ================= MAIN BOARD KANAN ================= */
 .main-board {
-  display: grid;
-  grid-template-rows: auto auto 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
   min-width: 0;
   min-height: 0;
@@ -261,7 +266,7 @@ body {
   background: var(--bg-card);
   border: 1px solid var(--border-warm);
   border-radius: 12px;
-  padding: 10px 16px;
+  padding: 11px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -272,7 +277,14 @@ body {
 .title-group {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -281,6 +293,17 @@ body {
   font-weight: 800;
   color: var(--text-primary);
   letter-spacing: -0.2px;
+}
+
+.live-pill {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: var(--accent-sage);
+  background: #e6f3ed;
+  border: 1px solid #bfe3d3;
+  padding: 2px 8px;
+  border-radius: 99px;
 }
 
 .period-badge {
@@ -396,7 +419,6 @@ body {
   color: var(--accent-gold);
 }
 
-/* Clamp agar angka ratusan miliar tetap muat utuh & tidak terpotong */
 .sc-value {
   font-size: clamp(17px, 1.85vw, 26px);
   font-weight: 800;
@@ -416,7 +438,7 @@ body {
 .charts-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(270px, 1fr));
   gap: 12px;
   min-height: 0;
 }
@@ -425,7 +447,7 @@ body {
   background: var(--bg-card);
   border: 1px solid var(--border-warm);
   border-radius: 12px;
-  padding: 10px 14px;
+  padding: 12px 14px;
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
@@ -438,7 +460,7 @@ body {
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   flex-shrink: 0;
 }
 
@@ -446,7 +468,7 @@ body {
   font-size: 12.5px;
   font-weight: 700;
   color: var(--text-primary);
-  line-height: 1.25;
+  line-height: 1.3;
   white-space: normal;
 }
 
@@ -461,10 +483,294 @@ body {
   position: relative;
   flex: 1;
   width: 100%;
-  min-height: 0;
+  min-height: 210px;
 }
 
-/* Tablet / Laptop sempit / Embed Google Sites */
+/* ================= RINCIAN TRANSAKSI PER BULAN ================= */
+.transactions-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tx-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tx-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tx-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tx-title-row h2 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.tx-month-chip {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent-primary);
+  padding: 2px 10px;
+  border-radius: 99px;
+}
+
+.tx-subtitle {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.tx-month-switcher {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fdfaf6;
+  border: 1px solid var(--border-warm);
+  border-radius: 10px;
+  padding: 4px;
+  max-width: 100%;
+}
+
+.btn-month-nav {
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.btn-month-nav:hover:not(:disabled) {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #fff;
+}
+
+.btn-month-nav:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tx-month-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 2px 0;
+  max-width: 440px;
+}
+
+.tx-month-pills::-webkit-scrollbar {
+  height: 4px;
+}
+
+.tx-month-pills::-webkit-scrollbar-thumb {
+  background: #d8c7b6;
+  border-radius: 4px;
+}
+
+.tx-month-pill {
+  background: var(--bg-card);
+  border: 1px solid #e7d9c9;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.tx-month-pill:hover {
+  border-color: var(--accent-secondary);
+  color: var(--text-primary);
+  background: #f8efe4;
+}
+
+.tx-month-pill.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #fff;
+}
+
+.tx-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tx-search-box {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 360px;
+  display: flex;
+  align-items: center;
+}
+
+.tx-search-box svg {
+  position: absolute;
+  left: 10px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.tx-search-input {
+  width: 100%;
+  padding: 7px 10px 7px 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border-warm);
+  background: #fdfaf6;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.tx-search-input:focus {
+  border-color: var(--accent-primary);
+  background: #fff;
+}
+
+.tx-month-metrics {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tx-metric-pill {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  background: var(--accent-soft);
+  border: 1px solid var(--border-warm);
+  padding: 5px 10px;
+  border-radius: 8px;
+}
+
+.tx-metric-pill strong {
+  color: var(--text-primary);
+  font-weight: 800;
+}
+
+.tx-table-wrapper {
+  width: 100%;
+  max-height: 360px;
+  overflow-x: auto;
+  overflow-y: auto;
+  border: 1px solid #ece0d2;
+  border-radius: 10px;
+  background: #fff;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tx-table-wrapper::-webkit-scrollbar {
+  width: 6px;
+  height: 7px;
+}
+
+.tx-table-wrapper::-webkit-scrollbar-thumb {
+  background: #d5c2ae;
+  border-radius: 6px;
+}
+
+.tx-table {
+  width: 100%;
+  min-width: 780px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.tx-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fdf8f2;
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-warm);
+  white-space: nowrap;
+}
+
+.tx-table thead th.num,
+.tx-table tbody td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tx-table tbody td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #f2e8dc;
+  color: var(--text-primary);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.tx-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tx-table tbody tr:hover {
+  background: #fcf7f1;
+}
+
+.tx-id-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-primary);
+  background: #f9ebe4;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.tx-empty-state {
+  text-align: center;
+  padding: 28px 14px !important;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+/* ================= RESPONSIVE TABLET / EMBED GOOGLE SITES ================= */
 @media (max-width: 1024px) {
   .viewport-wrapper {
     align-items: flex-start;
@@ -472,14 +778,13 @@ body {
   }
 
   .dashboard-canvas {
-    aspect-ratio: auto;
-    height: auto;
     min-height: auto;
     grid-template-columns: 1fr;
     overflow: visible;
   }
 
   .slicer-sidebar {
+    position: static;
     flex-direction: row;
     flex-wrap: wrap;
   }
@@ -496,19 +801,23 @@ body {
 
   .charts-grid {
     grid-template-columns: 1fr;
-    grid-template-rows: repeat(4, 270px);
+    grid-template-rows: repeat(4, minmax(250px, auto));
+  }
+
+  .tx-month-pills {
+    max-width: 240px;
   }
 }
 
-/* Layar HP */
+/* ================= RESPONSIVE LAYAR HP ================= */
 @media (max-width: 640px) {
   .viewport-wrapper {
-    padding: 6px;
+    padding: 4px;
   }
 
   .dashboard-canvas {
-    border-radius: 14px;
-    padding: 10px;
+    border-radius: 12px;
+    padding: 8px;
     gap: 10px;
   }
 
@@ -543,15 +852,35 @@ body {
   .slicer-card {
     max-height: 150px;
   }
+
   .chart-head {
     flex-direction: column;
     gap: 2px;
   }
+
   .chart-note {
     text-align: left;
   }
+
   .charts-grid {
-    grid-template-rows: repeat(4, 250px);
+    grid-template-rows: repeat(4, minmax(240px, auto));
     gap: 10px;
+  }
+
+  .transactions-section {
+    padding: 12px;
+  }
+
+  .tx-month-switcher {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .tx-month-pills {
+    max-width: 100%;
+    flex: 1;
+  }
+  .tx-search-box {
+    max-width: 100%;
   }
 }
