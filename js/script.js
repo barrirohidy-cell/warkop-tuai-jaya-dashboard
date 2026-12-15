@@ -116,15 +116,46 @@ const BULAN_JAN_JUN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun"];
 // State Aplikasi
 let allRecords = [];
 let selectedBulan = null;
-let selectedKota = null;
 let txActiveMonth = null; // Bulan aktif khusus tabel Rincian Transaksi ("ALL" atau "Sep", "Okt", "Nov", dll.)
 let txSearchQuery = "";
+let lastDisplayedTxRows = [];
+let exportFeedbackTimer = null;
 let charts = {
   bulanan: null,
   kategori: null,
   pieBulan: null,
   metode: null
 };
+
+// Aktifkan efek gerak asap terus-menerus pada 3 garis asap di logo kopi
+function initCoffeeSteamAnimation() {
+  const brandIcon = document.querySelector(".brand-icon");
+  if (!brandIcon) return;
+
+  brandIcon.classList.add("steam-active");
+
+  const svg = brandIcon.querySelector("svg");
+  if (!svg) return;
+
+  const lines = svg.querySelectorAll("line");
+  lines.forEach((line, idx) => {
+    const y1 = parseFloat(line.getAttribute("y1") || "0");
+    const y2 = parseFloat(line.getAttribute("y2") || "0");
+    // 3 garis asap ke atas biasanya berada di area atas cangkir (y <= 5)
+    if (y1 <= 5 && y2 <= 5) {
+      line.classList.add("coffee-steam-line", `steam-line-${idx + 1}`);
+      line.style.animationDelay = `${(idx % 3) * 0.35}s`;
+    }
+  });
+}
+
+// Efek kilat/pulse halus saat nilai scorecard berubah
+function pulseScorecardValue(el) {
+  if (!el) return;
+  el.classList.remove("sc-value-pulse");
+  void el.offsetWidth;
+  el.classList.add("sc-value-pulse");
+}
 
 // Parse tanggal menjadi objek Date (jika valid) & label tampilan rapi "02 Sep 2026"
 function parseDateInfo(rawDateOrMonth) {
@@ -143,7 +174,6 @@ function parseDateInfo(rawDateOrMonth) {
 
     let month = p1;
     let day = p2;
-    // Jika bagian pertama > 12, berarti DD/MM/YYYY
     if (p1 > 12 && p2 >= 1 && p2 <= 12) {
       day = p1;
       month = p2;
@@ -243,11 +273,6 @@ function normalizeRows(rawRows) {
 
     const pelanggan = namaPelRaw || (masterPel ? masterPel.nama : idPel || "-");
 
-    const kotaRaw = String(
-      getField(row, ["KOTA/KAB PELANGGAN", "KOTA/KAB", "KOTA", "WILAYAH", "ALAMAT"])
-    ).trim().toUpperCase();
-    const kota = kotaRaw || (masterPel ? masterPel.kota : "LAINNYA");
-
     const kategoriRaw = String(
       getField(row, ["KATEGORI PRODUK", "KATEGORI"])
     ).trim().toUpperCase();
@@ -290,7 +315,6 @@ function normalizeRows(rawRows) {
       sortTime: dateInfo.sortTime,
       bulan: dateInfo.bulan,
       pelanggan,
-      kota,
       kategori,
       produk: produkRaw,
       jumlahOrder,
@@ -369,6 +393,8 @@ function getSortedMonths(records) {
 async function fetchSheetData() {
   const syncText = document.getElementById("syncText");
   const lastUpdated = document.getElementById("lastUpdated");
+  const btnRefresh = document.getElementById("btnManualRefresh");
+  if (btnRefresh) btnRefresh.classList.add("is-syncing");
 
   try {
     const separator = SHEET_CSV_URL.includes("?") ? "&" : "?";
@@ -399,13 +425,21 @@ async function fetchSheetData() {
     }
 
     allRecords = records;
-    syncText.textContent = `Terhubung Google Sheet (${allRecords.length} baris)`;
+    if (syncText) {
+      syncText.textContent = `Terhubung Google Sheet (${allRecords.length} baris)`;
+    }
   } catch (err) {
     console.warn("Menggunakan data cadangan lokal:", err.message);
     if (allRecords.length === 0) {
       allRecords = getFallbackData();
     }
-    syncText.textContent = "Mode Offline / Data Lokal";
+    if (syncText) {
+      syncText.textContent = "Mode Offline / Data Lokal";
+    }
+  } finally {
+    if (btnRefresh) {
+      setTimeout(() => btnRefresh.classList.remove("is-syncing"), 450);
+    }
   }
 
   // Defaultkan rincian transaksi ke bulan pertama yang tersedia (misal: Sep) agar langsung rapi per bulan
@@ -415,28 +449,28 @@ async function fetchSheetData() {
   }
 
   const now = new Date();
-  lastUpdated.textContent = `Update: ${now.toLocaleTimeString("id-ID", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit"
-  })}`;
+  if (lastUpdated) {
+    lastUpdated.textContent = `Update: ${now.toLocaleTimeString("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    })}`;
+  }
 
   renderSlicers();
   updateDashboard();
 }
 
-// Render tombol Slicer Bulan & Kota/Kab
+// Render tombol Slicer Bulan
 function renderSlicers() {
   const bulanContainer = document.getElementById("slicerBulan");
-  const kotaContainer = document.getElementById("slicerKota");
+  if (!bulanContainer) return;
 
   const uniqueBulan = getSortedMonths(allRecords);
 
   const countBulan = {};
-  const countKota = {};
   allRecords.forEach((r) => {
     countBulan[r.bulan] = (countBulan[r.bulan] || 0) + 1;
-    countKota[r.kota] = (countKota[r.kota] || 0) + 1;
   });
 
   bulanContainer.innerHTML = uniqueBulan
@@ -449,34 +483,13 @@ function renderSlicers() {
     )
     .join("");
 
-  const uniqueKota = Object.keys(countKota).sort();
-  kotaContainer.innerHTML = uniqueKota
-    .map(
-      (k) => `
-      <button type="button" class="slicer-item ${selectedKota === k ? "active" : ""}" data-kota="${escapeHtml(k)}">
-        <span>${escapeHtml(k)}</span>
-        <span class="slicer-badge">${countKota[k]}</span>
-      </button>`
-    )
-    .join("");
-
   bulanContainer.querySelectorAll(".slicer-item").forEach((btn) => {
     btn.addEventListener("click", () => {
       const val = btn.getAttribute("data-bulan");
       selectedBulan = selectedBulan === val ? null : val;
-      // Sinkronkan tab bulan Rincian Transaksi dengan slicer bulan yang diklik
       if (selectedBulan) {
         txActiveMonth = selectedBulan;
       }
-      renderSlicers();
-      updateDashboard();
-    });
-  });
-
-  kotaContainer.querySelectorAll(".slicer-item").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const val = btn.getAttribute("data-kota");
-      selectedKota = selectedKota === val ? null : val;
       renderSlicers();
       updateDashboard();
     });
@@ -487,12 +500,13 @@ function renderSlicers() {
 function updateDashboard() {
   const filtered = allRecords.filter((r) => {
     const matchBulan = !selectedBulan || r.bulan === selectedBulan;
-    const matchKota = !selectedKota || r.kota === selectedKota;
-    return matchBulan && matchKota;
+    return matchBulan;
   });
 
-  document.getElementById("activeFilterSummary").textContent =
-    `${selectedBulan || "Semua Bulan"} • ${selectedKota || "Semua Kota/Kab"}`;
+  const summaryEl = document.getElementById("activeFilterSummary");
+  if (summaryEl) {
+    summaryEl.textContent = selectedBulan || "Semua Bulan";
+  }
 
   // 1. Hitung 3 Scorecard secara akurat menggunakan parseNum
   let totalPenjualan = 0;
@@ -505,14 +519,29 @@ function updateDashboard() {
     totalJumlahOrder += parseNum(r.jumlahOrder);
   });
 
-  document.getElementById("scTotalPenjualan").textContent = formatRupiahFull(totalPenjualan);
-  document.getElementById("scTotalLaba").textContent = formatRupiahFull(totalLabaKotor);
-  document.getElementById("scJumlahOrder").textContent = totalJumlahOrder.toLocaleString("id-ID");
+  const scSalesEl = document.getElementById("scTotalPenjualan");
+  const scProfitEl = document.getElementById("scTotalLaba");
+  const scOrdersEl = document.getElementById("scJumlahOrder");
+
+  if (scSalesEl) {
+    scSalesEl.textContent = formatRupiahFull(totalPenjualan);
+    pulseScorecardValue(scSalesEl);
+  }
+  if (scProfitEl) {
+    scProfitEl.textContent = formatRupiahFull(totalLabaKotor);
+    pulseScorecardValue(scProfitEl);
+  }
+  if (scOrdersEl) {
+    scOrdersEl.textContent = totalJumlahOrder.toLocaleString("id-ID");
+    pulseScorecardValue(scOrdersEl);
+  }
 
   const marginPct =
     totalPenjualan > 0 ? ((totalLabaKotor / totalPenjualan) * 100).toFixed(1) : "0.0";
-  document.getElementById("scMarginInfo").textContent = `Margin Laba Kotor: ${marginPct}%`;
-  document.getElementById("scOrderSub").textContent = `Dari ${filtered.length} transaksi tercatat`;
+  const marginInfoEl = document.getElementById("scMarginInfo");
+  const orderSubEl = document.getElementById("scOrderSub");
+  if (marginInfoEl) marginInfoEl.textContent = `Margin Laba Kotor: ${marginPct}%`;
+  if (orderSubEl) orderSubEl.textContent = `Dari ${filtered.length} transaksi tercatat`;
 
   // 2. Data Chart 1: Column Chart Total Penjualan Setiap Bulan
   const salesByMonthMap = {};
@@ -589,14 +618,9 @@ function renderTransactionsSection() {
 
   if (!tabsContainer || !tableBody) return;
 
-  // Sesuaikan daftar bulan yang tersedia berdasarkan filter Kota aktif
-  const kotaFiltered = allRecords.filter(
-    (r) => !selectedKota || r.kota === selectedKota
-  );
-  const availableMonths = getSortedMonths(kotaFiltered);
+  const availableMonths = getSortedMonths(allRecords);
   const tabOptions = [...availableMonths, "ALL"];
 
-  // Pastikan txActiveMonth selalu valid
   if (!txActiveMonth || !tabOptions.includes(txActiveMonth)) {
     txActiveMonth = availableMonths.length > 0 ? availableMonths[0] : "ALL";
   }
@@ -636,9 +660,9 @@ function renderTransactionsSection() {
   if (btnPrev) btnPrev.disabled = currentIndex <= 0;
   if (btnNext) btnNext.disabled = currentIndex === -1 || currentIndex >= tabOptions.length - 1;
 
-  // Filter data transaksi sesuai bulan aktif di Rincian Transaksi + filter Kota + kata kunci pencarian
+  // Filter data transaksi sesuai bulan aktif di Rincian Transaksi + kata kunci pencarian
   const query = txSearchQuery.trim().toLowerCase();
-  const txRows = kotaFiltered
+  const txRows = allRecords
     .filter((r) => {
       const matchMonth = txActiveMonth === "ALL" || r.bulan === txActiveMonth;
       if (!matchMonth) return false;
@@ -649,7 +673,7 @@ function renderTransactionsSection() {
         r.idTrx,
         r.pelanggan,
         r.produk,
-        r.kota,
+        r.kategori,
         r.metode
       ]
         .join(" ")
@@ -657,6 +681,8 @@ function renderTransactionsSection() {
       return haystack.includes(query);
     })
     .sort((a, b) => a.sortTime - b.sortTime);
+
+  lastDisplayedTxRows = txRows;
 
   // Hitung ringkasan omzet & laba bulan yang sedang dilihat
   let monthSales = 0;
@@ -670,8 +696,8 @@ function renderTransactionsSection() {
     txActiveMonth === "ALL" ? "Semua Bulan" : `Bulan ${txActiveMonth}`;
   if (monthBadge) monthBadge.textContent = activeLabel;
   if (summaryCount) {
-    const kotaNote = selectedKota ? ` • Wilayah ${selectedKota}` : "";
-    summaryCount.textContent = `Menampilkan ${txRows.length} transaksi (${activeLabel}${kotaNote})`;
+    const searchNote = query ? ` • Pencarian: "${txSearchQuery.trim()}"` : "";
+    summaryCount.textContent = `Menampilkan ${txRows.length} transaksi (${activeLabel}${searchNote})`;
   }
   if (monthSalesEl) monthSalesEl.textContent = formatRupiahFull(monthSales);
   if (monthProfitEl) monthProfitEl.textContent = formatRupiahFull(monthProfit);
@@ -679,7 +705,7 @@ function renderTransactionsSection() {
   if (txRows.length === 0) {
     tableBody.innerHTML = `
       <tr>
-        <td colspan="9" class="tx-empty-state">
+        <td colspan="8" class="tx-empty-state">
           Tidak ada rincian transaksi yang cocok pada ${escapeHtml(activeLabel)}.
         </td>
       </tr>`;
@@ -694,7 +720,6 @@ function renderTransactionsSection() {
         <td><span class="tx-id-badge">${escapeHtml(r.idTrx)}</span></td>
         <td><strong>${escapeHtml(r.pelanggan)}</strong></td>
         <td>${escapeHtml(r.produk)}</td>
-        <td>${escapeHtml(r.kota)}</td>
         <td>${escapeHtml(r.metode)}</td>
         <td class="num">${r.jumlahOrder.toLocaleString("id-ID")}</td>
         <td class="num"><strong>${formatRupiahFull(r.totalPenjualan)}</strong></td>
@@ -702,6 +727,89 @@ function renderTransactionsSection() {
       </tr>`
     )
     .join("");
+}
+
+// Escape satu nilai sel untuk format CSV standar
+function csvCell(value) {
+  const str = String(value ?? "").replace(/\r?\n/g, " ");
+  return `"${str.replace(/"/g, '""')}"`;
+}
+
+// Export CSV sesuai baris Rincian Transaksi yang sedang tampil (bulan aktif + pencarian)
+function exportTransactionsToCsv() {
+  const btnExport = document.getElementById("btnExportCsv");
+  const rowsToExport = lastDisplayedTxRows || [];
+
+  const headers = [
+    "Tanggal",
+    "Bulan",
+    "ID Transaksi",
+    "Pelanggan",
+    "Produk",
+    "Kategori",
+    "Metode Pembelian",
+    "Jumlah Order",
+    "Total Penjualan",
+    "Laba Kotor"
+  ];
+
+  const csvLines = [headers.map(csvCell).join(",")];
+
+  rowsToExport.forEach((r) => {
+    csvLines.push(
+      [
+        r.tanggalLabel,
+        r.bulan,
+        r.idTrx,
+        r.pelanggan,
+        r.produk,
+        r.kategori,
+        r.metode,
+        parseNum(r.jumlahOrder),
+        Math.round(parseNum(r.totalPenjualan)),
+        Math.round(parseNum(r.labaKotor))
+      ]
+        .map(csvCell)
+        .join(",")
+    );
+  });
+
+  // Tambahkan UTF-8 BOM agar karakter & angka rapi saat dibuka di Microsoft Excel
+  const bom = "\uFEFF";
+  const blob = new Blob([bom + csvLines.join("\r\n")], {
+    type: "text/csv;charset=utf-8;"
+  });
+
+  const monthSlug =
+    txActiveMonth && txActiveMonth !== "ALL" ? txActiveMonth : "Semua-Bulan";
+  const searchSlug = txSearchQuery.trim()
+    ? `-${txSearchQuery.trim().toLowerCase().replace(/[^a-z0-9]+/gi, "-")}`
+    : "";
+  const fileName = `rincian-transaksi-warkop-tuai-jaya-${monthSlug}${searchSlug}.csv`;
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.setAttribute("download", fileName);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  if (btnExport) {
+    const labelSpan = btnExport.querySelector("span") || btnExport;
+    const originalText = btnExport.dataset.defaultText || labelSpan.textContent;
+    btnExport.dataset.defaultText = originalText;
+
+    btnExport.classList.add("is-exported");
+    labelSpan.textContent = `CSV Diunduh (${rowsToExport.length})`;
+
+    if (exportFeedbackTimer) clearTimeout(exportFeedbackTimer);
+    exportFeedbackTimer = setTimeout(() => {
+      btnExport.classList.remove("is-exported");
+      labelSpan.textContent = originalText;
+    }, 2000);
+  }
 }
 
 function renderCharts(data) {
@@ -931,21 +1039,14 @@ function renderCharts(data) {
 }
 
 // Event listener tombol kontrol slicer & refresh
-document.getElementById("clearBulan").addEventListener("click", () => {
+document.getElementById("clearBulan")?.addEventListener("click", () => {
   selectedBulan = null;
   renderSlicers();
   updateDashboard();
 });
 
-document.getElementById("clearKota").addEventListener("click", () => {
-  selectedKota = null;
-  renderSlicers();
-  updateDashboard();
-});
-
-document.getElementById("resetAllFilters").addEventListener("click", () => {
+document.getElementById("resetAllFilters")?.addEventListener("click", () => {
   selectedBulan = null;
-  selectedKota = null;
   txSearchQuery = "";
   const searchInput = document.getElementById("txSearchInput");
   if (searchInput) searchInput.value = "";
@@ -955,14 +1056,13 @@ document.getElementById("resetAllFilters").addEventListener("click", () => {
   updateDashboard();
 });
 
-document.getElementById("btnManualRefresh").addEventListener("click", () => {
+document.getElementById("btnManualRefresh")?.addEventListener("click", () => {
   fetchSheetData();
 });
 
 // Navigasi geser bulan pada Rincian Transaksi (Prev / Next)
 document.getElementById("btnPrevMonth")?.addEventListener("click", () => {
-  const kotaFiltered = allRecords.filter((r) => !selectedKota || r.kota === selectedKota);
-  const tabOptions = [...getSortedMonths(kotaFiltered), "ALL"];
+  const tabOptions = [...getSortedMonths(allRecords), "ALL"];
   const idx = tabOptions.indexOf(txActiveMonth);
   if (idx > 0) {
     txActiveMonth = tabOptions[idx - 1];
@@ -971,8 +1071,7 @@ document.getElementById("btnPrevMonth")?.addEventListener("click", () => {
 });
 
 document.getElementById("btnNextMonth")?.addEventListener("click", () => {
-  const kotaFiltered = allRecords.filter((r) => !selectedKota || r.kota === selectedKota);
-  const tabOptions = [...getSortedMonths(kotaFiltered), "ALL"];
+  const tabOptions = [...getSortedMonths(allRecords), "ALL"];
   const idx = tabOptions.indexOf(txActiveMonth);
   if (idx >= 0 && idx < tabOptions.length - 1) {
     txActiveMonth = tabOptions[idx + 1];
@@ -986,6 +1085,12 @@ document.getElementById("txSearchInput")?.addEventListener("input", (e) => {
   renderTransactionsSection();
 });
 
-// Inisialisasi awal & polling otomatis setiap 30 detik agar selalu sinkron dengan Google Sheet
+// Export CSV Rincian Transaksi sesuai bulan aktif & pencarian
+document.getElementById("btnExportCsv")?.addEventListener("click", () => {
+  exportTransactionsToCsv();
+});
+
+// Inisialisasi animasi asap logo kopi, data awal & polling otomatis setiap 30 detik
+initCoffeeSteamAnimation();
 fetchSheetData();
 setInterval(fetchSheetData, 30000);
