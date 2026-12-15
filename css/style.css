@@ -1,0 +1,557 @@
+:root {
+  --bg-outer: #efe6dc;
+  --bg-canvas: #faf6f1;
+  --bg-card: #ffffff;
+  --bg-slicer: #fffcf8;
+  --border-warm: #e6d8c8;
+  --text-primary: #2c1e16;
+  --text-secondary: #6e5849;
+  --text-muted: #968171;
+  --accent-primary: #b85d34;
+  --accent-secondary: #d4894a;
+  --accent-sage: #2e7d5b;
+  --accent-gold: #c9933b;
+  --accent-soft: #f5ebe0;
+  --shadow-card: 0 4px 14px rgba(62, 39, 24, 0.05);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  background-color: var(--bg-outer);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+/* Container pembungkus agar presisi 16:9 di laptop & responsif di Google Sites / HP */
+.viewport-wrapper {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.dashboard-canvas {
+  width: 100%;
+  max-width: 1600px;
+  aspect-ratio: 16 / 9;
+  min-height: 680px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-warm);
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(44, 30, 22, 0.1);
+  display: grid;
+  grid-template-columns: 245px 1fr;
+  gap: 14px;
+  padding: 14px;
+  overflow: hidden;
+}
+
+/* ================= SLICER KIRI ================= */
+.slicer-sidebar {
+  background: var(--bg-slicer);
+  border: 1px solid var(--border-warm);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-card);
+  min-height: 0;
+}
+
+.brand-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-warm);
+}
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #b85d34, #d4894a);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(184, 93, 52, 0.22);
+}
+
+.brand-tag {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: var(--text-primary);
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.slicer-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.slicer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.slicer-header h3 {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.btn-clear {
+  background: var(--accent-soft);
+  border: 1px solid var(--border-warm);
+  color: var(--accent-primary);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-clear:hover {
+  background: var(--accent-primary);
+  color: #fff;
+}
+
+.slicer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.slicer-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.slicer-list::-webkit-scrollbar-thumb {
+  background: #d8c7b6;
+  border-radius: 4px;
+}
+
+.slicer-item {
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid #ede2d5;
+  background: #fdfaf6;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.15s ease;
+}
+
+.slicer-item:hover {
+  border-color: var(--accent-secondary);
+  background: #f8efe4;
+}
+
+.slicer-item.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+.slicer-badge {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(44, 30, 22, 0.08);
+  color: inherit;
+}
+
+.slicer-item.active .slicer-badge {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.btn-reset-all {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border-warm);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: 0.15s ease;
+}
+
+.btn-reset-all:hover {
+  background: #ead9c7;
+}
+
+.sync-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  padding: 5px 8px;
+  background: #f5eee6;
+  border-radius: 7px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c9933b;
+  flex-shrink: 0;
+}
+
+.dot.live {
+  background: #2e7d5b;
+}
+
+/* ================= MAIN BOARD KANAN ================= */
+.main-board {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-header {
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  border-radius: 12px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.title-group h1 {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.2px;
+}
+
+.period-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-primary);
+  background: var(--accent-soft);
+  border: 1px solid var(--border-warm);
+  padding: 3px 10px;
+  border-radius: 99px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.last-updated {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.btn-refresh {
+  background: var(--accent-primary);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: 0.15s ease;
+}
+
+.btn-refresh:hover {
+  background: #9c4a26;
+}
+
+/* ================= SCORECARDS ================= */
+.scorecards-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.scorecard {
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  border-radius: 12px;
+  padding: 12px 16px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.card-sales {
+  border-top: 4px solid var(--accent-primary);
+}
+
+.card-profit {
+  border-top: 4px solid var(--accent-sage);
+}
+
+.card-orders {
+  border-top: 4px solid var(--accent-gold);
+}
+
+.sc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.sc-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.sc-icon-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.icon-sales {
+  background: #f9ebe4;
+  color: var(--accent-primary);
+}
+
+.icon-profit {
+  background: #e6f3ed;
+  color: var(--accent-sage);
+}
+
+.icon-orders {
+  background: #fbf2e1;
+  color: var(--accent-gold);
+}
+
+/* Clamp agar angka ratusan miliar tetap muat utuh & tidak terpotong */
+.sc-value {
+  font-size: clamp(17px, 1.85vw, 26px);
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: visible;
+  margin: 2px 0;
+}
+
+.sc-foot {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ================= CHARTS GRID 2x2 ================= */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-height: 0;
+}
+
+.chart-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.chart-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-shrink: 0;
+}
+
+.chart-head h2 {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+  white-space: normal;
+}
+
+.chart-note {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.chart-body {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+/* Tablet / Laptop sempit / Embed Google Sites */
+@media (max-width: 1024px) {
+  .viewport-wrapper {
+    align-items: flex-start;
+    padding: 8px;
+  }
+
+  .dashboard-canvas {
+    aspect-ratio: auto;
+    height: auto;
+    min-height: auto;
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+
+  .slicer-sidebar {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .brand-box {
+    width: 100%;
+  }
+
+  .slicer-card {
+    flex: 1 1 200px;
+    min-width: 180px;
+    max-height: 180px;
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(4, 270px);
+  }
+}
+
+/* Layar HP */
+@media (max-width: 640px) {
+  .viewport-wrapper {
+    padding: 6px;
+  }
+
+  .dashboard-canvas {
+    border-radius: 14px;
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .board-header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 10px 12px;
+  }
+
+  .title-group h1 {
+    font-size: 15.5px;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .scorecards-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .sc-value {
+    font-size: 20px;
+  }
+
+  .slicer-sidebar {
+    flex-direction: column;
+  }
+
+  .slicer-card {
+    max-height: 150px;
+  }
+  .chart-head {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .chart-note {
+    text-align: left;
+  }
+  .charts-grid {
+    grid-template-rows: repeat(4, 250px);
+    gap: 10px;
+  }
+}
