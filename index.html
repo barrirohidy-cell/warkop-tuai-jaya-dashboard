@@ -44,15 +44,6 @@
           <div class="slicer-list" id="slicerBulan"></div>
         </div>
 
-        <!-- Slicer 2: Kota/Kab Pelanggan -->
-        <div class="slicer-card">
-          <div class="slicer-header">
-            <h3>Kota/Kab Pelanggan</h3>
-            <button type="button" class="btn-clear" id="clearKota" title="Reset Kota">Semua</button>
-          </div>
-          <div class="slicer-list" id="slicerKota"></div>
-        </div>
-
         <button type="button" class="btn-reset-all" id="resetAllFilters">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
@@ -76,7 +67,7 @@
               <h1>Dashboard Kinerja Penjualan Warkop</h1>
               <span class="live-pill">LIVE SHEET</span>
             </div>
-            <span class="period-badge" id="activeFilterSummary">Semua Bulan • Semua Kota/Kab</span>
+            <span class="period-badge" id="activeFilterSummary">Semua Bulan</span>
           </div>
           <div class="header-actions">
             <span class="last-updated" id="lastUpdated">Auto-sync: 30 dtk</span>
@@ -220,7 +211,7 @@
             </div>
           </div>
 
-          <!-- Toolbar Pencarian & Ringkasan Bulan Aktif -->
+          <!-- Toolbar Pencarian, Ringkasan Bulan Aktif & Export CSV -->
           <div class="tx-toolbar">
             <div class="tx-search-box">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -231,14 +222,25 @@
                 type="search"
                 id="txSearchInput"
                 class="tx-search-input"
-                placeholder="Cari ID, pelanggan, produk, wilayah, atau metode..."
+                placeholder="Cari ID, pelanggan, produk, atau metode..."
                 aria-label="Cari rincian transaksi"
               />
             </div>
 
-            <div class="tx-month-metrics" id="txMonthMetrics">
-              <span class="tx-metric-pill">Omzet Bulan Ini: <strong id="txMonthSales">Rp 0</strong></span>
-              <span class="tx-metric-pill">Laba: <strong id="txMonthProfit">Rp 0</strong></span>
+            <div class="tx-toolbar-right">
+              <div class="tx-month-metrics" id="txMonthMetrics">
+                <span class="tx-metric-pill">Omzet Bulan Ini: <strong id="txMonthSales">Rp 0</strong></span>
+                <span class="tx-metric-pill">Laba: <strong id="txMonthProfit">Rp 0</strong></span>
+              </div>
+
+              <button type="button" class="btn-export-csv" id="btnExportCsv" title="Unduh Rincian Transaksi yang Tampil ke CSV">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>Export CSV</span>
+              </button>
             </div>
           </div>
 
@@ -251,7 +253,6 @@
                   <th>ID</th>
                   <th>Pelanggan</th>
                   <th>Produk</th>
-                  <th>Wilayah</th>
                   <th>Metode</th>
                   <th class="num">Qty</th>
                   <th class="num">Total Penjualan</th>
@@ -260,7 +261,7 @@
               </thead>
               <tbody id="txTableBody">
                 <tr>
-                  <td colspan="9" class="tx-empty-state">Memuat rincian transaksi dari Google Sheet...</td>
+                  <td colspan="8" class="tx-empty-state">Memuat rincian transaksi dari Google Sheet...</td>
                 </tr>
               </tbody>
             </table>
