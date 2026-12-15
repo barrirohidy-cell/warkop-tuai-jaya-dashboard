@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Kinerja Penjualan Warkop</title>
+  <title>Dashboard Kinerja Penjualan Warkop Tuai Jaya</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -17,7 +17,7 @@
   <div class="viewport-wrapper">
     <div class="dashboard-canvas" id="dashboardCanvas">
       <!-- SLICER PANEL (KIRI) -->
-      <aside class="slicer-sidebar">
+      <aside class="slicer-sidebar" aria-label="Panel Filter Dashboard">
         <div class="brand-box">
           <div class="brand-icon" aria-hidden="true">
             <!-- SVG Logo Cangkir Kopi -->
@@ -61,7 +61,7 @@
           <span>Reset Semua Filter</span>
         </button>
 
-        <div class="sync-status" id="syncStatus">
+        <div class="sync-status" id="syncStatus" role="status" aria-live="polite">
           <span class="dot live"></span>
           <span id="syncText">Menghubungkan ke Sheet...</span>
         </div>
@@ -72,7 +72,10 @@
         <!-- Header Judul -->
         <header class="board-header">
           <div class="title-group">
-            <h1>Dashboard Kinerja Penjualan Warkop</h1>
+            <div class="title-row">
+              <h1>Dashboard Kinerja Penjualan Warkop</h1>
+              <span class="live-pill">LIVE SHEET</span>
+            </div>
             <span class="period-badge" id="activeFilterSummary">Semua Bulan • Semua Kota/Kab</span>
           </div>
           <div class="header-actions">
@@ -90,7 +93,7 @@
         </header>
 
         <!-- BARIS ATAS: 3 SCORECARDS -->
-        <section class="scorecards-row">
+        <section class="scorecards-row" aria-label="Ringkasan Metrik Utama">
           <article class="scorecard card-sales">
             <div class="sc-top">
               <span class="sc-label">Total Penjualan</span>
@@ -140,12 +143,12 @@
         </section>
 
         <!-- GRID CHARTS (2x2) -->
-        <section class="charts-grid">
+        <section class="charts-grid" aria-label="Visualisasi Grafik Penjualan">
           <!-- Chart 1: Column Chart Total Penjualan Setiap Bulan -->
           <article class="chart-card">
             <div class="chart-head">
               <h2>Total Penjualan Setiap Bulan</h2>
-              <span class="chart-note">Periode Jan – Jun (Rp)</span>
+              <span class="chart-note">Akumulasi Bulanan (Rp)</span>
             </div>
             <div class="chart-body">
               <canvas id="chartBulanan"></canvas>
@@ -184,6 +187,84 @@
               <canvas id="chartMetode"></canvas>
             </div>
           </article>
+        </section>
+
+        <!-- RINCIAN TRANSAKSI PER BULAN (BISA DIGESER) -->
+        <section class="transactions-section" aria-label="Rincian Transaksi Per Bulan">
+          <div class="tx-header">
+            <div class="tx-title-group">
+              <div class="tx-title-row">
+                <h2>Rincian Transaksi</h2>
+                <span class="tx-month-chip" id="txActiveMonthBadge">Semua Bulan</span>
+              </div>
+              <p class="tx-subtitle" id="txSummaryCount">Menampilkan 0 transaksi</p>
+            </div>
+
+            <!-- Kontrol Geser Bulan -->
+            <div class="tx-month-switcher" role="group" aria-label="Navigasi Rincian Transaksi Per Bulan">
+              <button type="button" class="btn-month-nav" id="btnPrevMonth" title="Geser ke Bulan Sebelumnya" aria-label="Bulan Sebelumnya">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+                <span>Prev</span>
+              </button>
+
+              <div class="tx-month-pills" id="txMonthTabs" role="tablist" aria-label="Daftar Bulan Transaksi"></div>
+
+              <button type="button" class="btn-month-nav" id="btnNextMonth" title="Geser ke Bulan Berikutnya" aria-label="Bulan Berikutnya">
+                <span>Next</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Toolbar Pencarian & Ringkasan Bulan Aktif -->
+          <div class="tx-toolbar">
+            <div class="tx-search-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="search"
+                id="txSearchInput"
+                class="tx-search-input"
+                placeholder="Cari ID, pelanggan, produk, wilayah, atau metode..."
+                aria-label="Cari rincian transaksi"
+              />
+            </div>
+
+            <div class="tx-month-metrics" id="txMonthMetrics">
+              <span class="tx-metric-pill">Omzet Bulan Ini: <strong id="txMonthSales">Rp 0</strong></span>
+              <span class="tx-metric-pill">Laba: <strong id="txMonthProfit">Rp 0</strong></span>
+            </div>
+          </div>
+
+          <!-- Tabel Scrollable Horizontal & Vertikal -->
+          <div class="tx-table-wrapper" id="txTableWrapper" tabindex="0" aria-label="Tabel Rincian Transaksi, geser ke samping untuk melihat semua kolom">
+            <table class="tx-table" id="txTable">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>ID</th>
+                  <th>Pelanggan</th>
+                  <th>Produk</th>
+                  <th>Wilayah</th>
+                  <th>Metode</th>
+                  <th class="num">Qty</th>
+                  <th class="num">Total Penjualan</th>
+                  <th class="num">Laba Kotor</th>
+                </tr>
+              </thead>
+              <tbody id="txTableBody">
+                <tr>
+                  <td colspan="9" class="tx-empty-state">Memuat rincian transaksi dari Google Sheet...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </section>
       </main>
     </div>
