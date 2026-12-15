@@ -92,7 +92,54 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 10px rgba(184, 93, 52, 0.22);
+  box-shadow: 0 4px 10px rgba(184, 93, 52, 0.24);
+  overflow: visible;
+}
+
+.brand-icon svg {
+  overflow: visible;
+}
+
+/* Animasi asap kopi bergerak naik, bergoyang tipis, lalu memudar terus-menerus */
+.coffee-steam-line {
+  stroke: #fffaf4;
+  stroke-width: 2.35;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: coffeeSteamRise 2.1s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.steam-line-1 {
+  animation-delay: 0s;
+}
+
+.steam-line-2 {
+  animation-delay: 0.35s;
+}
+
+.steam-line-3 {
+  animation-delay: 0.7s;
+}
+
+@keyframes coffeeSteamRise {
+  0% {
+    transform: translate3d(0, 1.5px, 0) scaleY(0.85);
+    opacity: 0.25;
+  }
+  45% {
+    transform: translate3d(1px, -1.8px, 0) scaleY(1.08);
+    opacity: 1;
+  }
+  80% {
+    transform: translate3d(-0.8px, -3.5px, 0) scaleY(1.15);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(0, -4.5px, 0) scaleY(0.9);
+    opacity: 0.15;
+  }
 }
 
 .brand-tag {
@@ -115,7 +162,7 @@ body {
   padding: 10px;
   display: flex;
   flex-direction: column;
-  max-height: 220px;
+  max-height: 280px;
   min-height: 0;
 }
 
@@ -147,6 +194,10 @@ body {
 .btn-clear:hover {
   background: var(--accent-primary);
   color: #fff;
+}
+
+.btn-clear:active {
+  transform: scale(0.96);
 }
 
 .slicer-list {
@@ -181,18 +232,24 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  transition: all 0.15s ease;
+  transition: all 0.16s ease;
 }
 
 .slicer-item:hover {
   border-color: var(--accent-secondary);
   background: #f8efe4;
+  transform: translateX(2px);
+}
+
+.slicer-item:active {
+  transform: scale(0.985);
 }
 
 .slicer-item.active {
   background: var(--accent-primary);
   border-color: var(--accent-primary);
   color: #ffffff;
+  box-shadow: 0 3px 8px rgba(184, 93, 52, 0.2);
 }
 
 .slicer-badge {
@@ -222,11 +279,15 @@ body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: 0.15s ease;
+  transition: all 0.15s ease;
 }
 
 .btn-reset-all:hover {
   background: #ead9c7;
+}
+
+.btn-reset-all:active {
+  transform: scale(0.98);
 }
 
 .sync-status {
@@ -251,6 +312,20 @@ body {
 
 .dot.live {
   background: #2e7d5b;
+  box-shadow: 0 0 0 0 rgba(46, 125, 91, 0.55);
+  animation: livePulse 2.2s infinite;
+}
+
+@keyframes livePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(46, 125, 91, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(46, 125, 91, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(46, 125, 91, 0);
+  }
 }
 
 /* ================= MAIN BOARD KANAN ================= */
@@ -341,11 +416,28 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: 0.15s ease;
+  transition: all 0.15s ease;
 }
 
 .btn-refresh:hover {
   background: #9c4a26;
+}
+
+.btn-refresh:active {
+  transform: scale(0.97);
+}
+
+.btn-refresh.is-syncing svg {
+  animation: spinRefresh 0.8s linear infinite;
+}
+
+@keyframes spinRefresh {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* ================= SCORECARDS ================= */
@@ -365,6 +457,12 @@ body {
   flex-direction: column;
   justify-content: space-between;
   min-width: 0;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.scorecard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(62, 39, 24, 0.08);
 }
 
 .card-sales {
@@ -427,6 +525,21 @@ body {
   white-space: nowrap;
   overflow: visible;
   margin: 2px 0;
+}
+
+.sc-value-pulse {
+  animation: scValueFadePulse 0.35s ease;
+}
+
+@keyframes scValueFadePulse {
+  0% {
+    opacity: 0.45;
+    transform: translateY(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .sc-foot {
@@ -574,6 +687,10 @@ body {
   color: #fff;
 }
 
+.btn-month-nav:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
 .btn-month-nav:disabled {
   opacity: 0.45;
   cursor: not-allowed;
@@ -623,6 +740,7 @@ body {
   background: var(--accent-primary);
   border-color: var(--accent-primary);
   color: #fff;
+  box-shadow: 0 2px 6px rgba(184, 93, 52, 0.22);
 }
 
 .tx-toolbar {
@@ -658,12 +776,19 @@ body {
   font-family: inherit;
   font-size: 12px;
   outline: none;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .tx-search-input:focus {
   border-color: var(--accent-primary);
   background: #fff;
+}
+
+.tx-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .tx-month-metrics {
@@ -685,6 +810,41 @@ body {
 .tx-metric-pill strong {
   color: var(--text-primary);
   font-weight: 800;
+}
+
+.btn-export-csv {
+  background: #fffcf8;
+  border: 1px solid var(--accent-primary);
+  color: var(--accent-primary);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  transition: all 0.16s ease;
+  box-shadow: 0 2px 6px rgba(184, 93, 52, 0.08);
+}
+
+.btn-export-csv:hover {
+  background: var(--accent-primary);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(184, 93, 52, 0.2);
+}
+
+.btn-export-csv:active {
+  transform: scale(0.97);
+}
+
+.btn-export-csv.is-exported {
+  background: var(--accent-sage);
+  border-color: var(--accent-sage);
+  color: #ffffff;
 }
 
 .tx-table-wrapper {
@@ -710,7 +870,7 @@ body {
 
 .tx-table {
   width: 100%;
-  min-width: 780px;
+  min-width: 720px;
   border-collapse: collapse;
   font-size: 12px;
 }
@@ -743,14 +903,15 @@ body {
   color: var(--text-primary);
   vertical-align: middle;
   white-space: nowrap;
+  transition: background-color 0.14s ease;
 }
 
 .tx-table tbody tr:last-child td {
   border-bottom: none;
 }
 
-.tx-table tbody tr:hover {
-  background: #fcf7f1;
+.tx-table tbody tr:hover td {
+  background: #fcf6ee;
 }
 
 .tx-id-badge {
@@ -794,7 +955,7 @@ body {
   }
 
   .slicer-card {
-    flex: 1 1 200px;
+    flex: 1 1 220px;
     min-width: 180px;
     max-height: 180px;
   }
@@ -850,7 +1011,7 @@ body {
   }
 
   .slicer-card {
-    max-height: 150px;
+    max-height: 160px;
   }
 
   .chart-head {
@@ -880,7 +1041,13 @@ body {
     max-width: 100%;
     flex: 1;
   }
+
   .tx-search-box {
     max-width: 100%;
+  }
+
+  .tx-toolbar-right {
+    width: 100%;
+    justify-content: space-between;
   }
 }
